@@ -63,6 +63,37 @@ export function avancar(e: EstadoSimulacao, p: Parametros, dtAnos: number): Esta
 }
 
 /**
+ * Avança dtAnos, parando em cada múltiplo exato de intervaloAmostra (ex.: cada 1 ano)
+ * para gerar uma leitura. Não passa do horizonte.
+ * Usado pela animação: cada quadro avança um pouco, e só os instantes de amostra
+ * viram leituras enviadas à nuvem (não se envia a cada quadro).
+ */
+export function avancarComAmostras(
+  e: EstadoSimulacao,
+  p: Parametros,
+  dtAnos: number,
+  horizonte: number,
+  intervaloAmostra = 1,
+  aleatorio: () => number = Math.random,
+): { estado: EstadoSimulacao; amostras: LeituraSimulada[] } {
+  const EPS = 1e-9;
+  const amostras: LeituraSimulada[] = [];
+  let restante = dtAnos;
+  while (restante > EPS && e.anos < horizonte - EPS) {
+    const proxima = (Math.floor(e.anos / intervaloAmostra + EPS) + 1) * intervaloAmostra;
+    const passo = Math.min(restante, proxima - e.anos, horizonte - e.anos);
+    e = avancar(e, p, passo);
+    restante -= passo;
+    const k = Math.round(e.anos / intervaloAmostra);
+    if (Math.abs(e.anos - k * intervaloAmostra) < EPS) {
+      e = { ...e, anos: k * intervaloAmostra }; // remove erro de arredondamento acumulado
+      amostras.push(montarLeitura(e, p, aleatorio));
+    }
+  }
+  return { estado: e, amostras };
+}
+
+/**
  * Leitura no mesmo formato JSON do protótipo (esp_ut, desg_ut, desg_er, temp, umid, tensao),
  * mais os campos exclusivos da simulação.
  */

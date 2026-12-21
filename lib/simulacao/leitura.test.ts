@@ -4,6 +4,7 @@ import {
   Parametros,
   RUIDO_ER_PP,
   avancar,
+  avancarComAmostras,
   estadoInicial,
   montarLeitura,
   validarLeitura,
@@ -86,5 +87,31 @@ describe('validarLeitura', () => {
     expect(validarLeitura({ ...valida, temp: '26' }).ok).toBe(false);
     expect(validarLeitura({ ...valida, nivel: 'PERIGO' }).ok).toBe(false);
     expect(validarLeitura(null).ok).toBe(false);
+  });
+});
+
+describe('avancarComAmostras', () => {
+  it('quadros pequenos geram exatamente uma leitura por ano, na espessura da eq. 7', () => {
+    let e = estadoInicial(ITAQUI);
+    const anos: number[] = [];
+    const espessuras: number[] = [];
+    for (let q = 0; q < 600; q++) {
+      // 600 quadros de 1/60 s a 1 ano/s = 10 anos
+      const r = avancarComAmostras(e, ITAQUI, 1 / 60, 100, 1, () => 0.5);
+      e = r.estado;
+      for (const a of r.amostras) {
+        anos.push(a.tempo_simulado_anos);
+        espessuras.push(a.esp_ut);
+      }
+    }
+    expect(anos).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    espessuras.forEach((t, i) => expect(t).toBeCloseTo(espessura(10, rCorr(ITAQUI.ambiente), i + 1), 9));
+  });
+
+  it('um quadro grande gera várias leituras e para no horizonte', () => {
+    const r = avancarComAmostras(estadoInicial(ITAQUI), ITAQUI, 500, 100);
+    expect(r.amostras).toHaveLength(100);
+    expect(r.estado.anos).toBe(100);
+    expect(avancarComAmostras(r.estado, ITAQUI, 1, 100).amostras).toHaveLength(0);
   });
 });
