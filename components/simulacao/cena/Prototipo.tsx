@@ -190,9 +190,9 @@ export function Prototipo({
         <meshStandardMaterial color="#f1f5f9" roughness={0.6} />
       </mesh>
 
-      <Rotulo destino={destino} visivel={emZoom} posicao={[-0.12, 0.26, 0.12]} titulo="Microcontrolador" detalhe="Raspberry Pi Pico W (RP2040) na BitDogLab" />
-      <Rotulo destino={destino} visivel={emZoom} posicao={[-0.42, -0.4, 0.08]} titulo="Transdutor UT" detalhe="espessura (emulado pelo HC-SR04)" />
-      <Rotulo destino={destino} visivel={emZoom} posicao={[0.6, 0.12, 0.2]} titulo="Sonda ER" detalhe="resistência elétrica (emulada pelo KY-023)" />
+      <Rotulo destino={destino} visivel={emZoom} posicao={[-0.12, 0.26, 0.12]} titulo="Microcontrolador" detalhe="Raspberry Pi Pico W (RP2040)" />
+      <Rotulo destino={destino} visivel={emZoom} posicao={[-0.42, -0.4, 0.08]} titulo="Transdutor UT" detalhe="espessura" />
+      <Rotulo destino={destino} visivel={emZoom} posicao={[0.6, 0.12, 0.2]} titulo="Sonda ER" detalhe="resistência elétrica" />
       <Rotulo destino={destino} visivel={emZoom} posicao={[0.42, -0.24, 0.17]} titulo="LED RGB" detalhe={`nível de desgaste: ${desgastePct.toFixed(1)}%`} />
       <Rotulo destino={destino} visivel={emZoom} posicao={[0.12, -0.33, 0.1]} titulo="AHT10" detalhe="temperatura e umidade" />
     </group>
