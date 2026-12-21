@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Activity, ShieldAlert, Gauge, AlertTriangle, CheckCircle, Thermometer, Droplets, Menu, X, Home, History, Download, Filter, Zap } from 'lucide-react';
 
-export default function DashboardGasmar() {
+export default function DashboardReal() {
   const [dados, setDados] = useState<any[]>([]);
   const [menuAberto, setMenuAberto] = useState(false);
   const [telaAtiva, setTelaAtiva] = useState<'dashboard' | 'historico'>('dashboard');
@@ -75,7 +75,7 @@ export default function DashboardGasmar() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `Relatorio_GASMAR_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `Relatorio_Corrosao_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -104,7 +104,7 @@ export default function DashboardGasmar() {
             <History size={20} /> Histórico Completo
           </button>
         </nav>
-        <div className="p-4 text-xs text-center text-slate-400 border-t border-slate-100">GASMAR Telemetria v2.0</div>
+        <div className="p-4 text-xs text-center text-slate-400 border-t border-slate-100">Telemetria v2.0</div>
       </div>
 
       <div className="p-4 md:p-8">

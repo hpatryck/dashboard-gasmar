@@ -107,7 +107,7 @@ export default function DashboardSimulacao() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Simulacao_GASMAR_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `Simulacao_Corrosao_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
