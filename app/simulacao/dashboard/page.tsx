@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -135,8 +134,7 @@ export default function DashboardSimulacao() {
         {/* Cabeçalho */}
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
           <div className="flex items-center gap-6">
-            <Image src="/gasmar_logo.png" alt="Logo GASMAR" width={140} height={50} className="object-contain" priority />
-            <div className="border-l-2 border-slate-200 pl-6">
+            <div>
               <h1 className="text-2xl font-bold text-blue-900 tracking-tight">Monitoramento de Corrosão: Simulação</h1>
               <p className="text-violet-600 font-medium text-sm">
                 Gêmeo digital em sentido amplo · ISO 9223 · {atual?.cenario ?? 'sem cenário'}
