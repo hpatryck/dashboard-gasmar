@@ -10,7 +10,7 @@ import {
   validarLeitura,
 } from './leitura';
 
-const ITAQUI: Parametros = {
+const COSTEIRO: Parametros = {
   ambiente: { T: 26.5, RH: 80, Pd: 10, Sd: 100 },
   t0: 10,
   tNom: 10,
@@ -20,17 +20,17 @@ const ITAQUI: Parametros = {
 
 describe('avancar', () => {
   it('com ambiente constante, os passos reproduzem a eq. 7', () => {
-    let e = estadoInicial(ITAQUI);
-    for (let i = 0; i < 40; i++) e = avancar(e, ITAQUI, 0.25);
+    let e = estadoInicial(COSTEIRO);
+    for (let i = 0; i < 40; i++) e = avancar(e, COSTEIRO, 0.25);
     expect(e.anos).toBeCloseTo(10, 9);
-    expect(e.espessura).toBeCloseTo(espessura(10, rCorr(ITAQUI.ambiente), 10), 9);
+    expect(e.espessura).toBeCloseTo(espessura(10, rCorr(COSTEIRO.ambiente), 10), 9);
   });
 
   it('se o ambiente muda, a espessura continua de onde parou', () => {
-    let e = estadoInicial(ITAQUI);
-    e = avancar(e, ITAQUI, 10);
+    let e = estadoInicial(COSTEIRO);
+    e = avancar(e, COSTEIRO, 10);
     const antes = e.espessura;
-    const outro = { ...ITAQUI, ambiente: { T: 20, RH: 60, Pd: 5, Sd: 3 } };
+    const outro = { ...COSTEIRO, ambiente: { T: 20, RH: 60, Pd: 5, Sd: 3 } };
     e = avancar(e, outro, 1);
     expect(e.espessura).toBeCloseTo(antes - rCorr(outro.ambiente) / 1000, 9);
   });
@@ -38,10 +38,10 @@ describe('avancar', () => {
 
 describe('montarLeitura', () => {
   it('usa os nomes do JSON do protótipo e calcula os campos extras', () => {
-    let e = estadoInicial(ITAQUI);
-    e = avancar(e, ITAQUI, 50);
-    const l = montarLeitura(e, ITAQUI, () => 0.5); // ruído zero
-    const r = rCorr(ITAQUI.ambiente);
+    let e = estadoInicial(COSTEIRO);
+    e = avancar(e, COSTEIRO, 50);
+    const l = montarLeitura(e, COSTEIRO, () => 0.5); // ruído zero
+    const r = rCorr(COSTEIRO.ambiente);
     expect(l.esp_ut).toBeCloseTo(10 - (r * 50) / 1000, 9);
     expect(l.desg_ut).toBeCloseTo((r * 50) / 100, 9); // (1 − t/10)·100
     expect(l.desg_er).toBeCloseTo(l.desg_ut, 9);
@@ -52,28 +52,28 @@ describe('montarLeitura', () => {
   });
 
   it('o ruído da ER fica dentro de ±RUIDO_ER_PP', () => {
-    const e = avancar(estadoInicial(ITAQUI), ITAQUI, 30);
-    const baixo = montarLeitura(e, ITAQUI, () => 0);
-    const alto = montarLeitura(e, ITAQUI, () => 0.999999);
+    const e = avancar(estadoInicial(COSTEIRO), COSTEIRO, 30);
+    const baixo = montarLeitura(e, COSTEIRO, () => 0);
+    const alto = montarLeitura(e, COSTEIRO, () => 0.999999);
     expect(baixo.desg_ut - baixo.desg_er).toBeCloseTo(RUIDO_ER_PP, 4);
     expect(alto.desg_er - alto.desg_ut).toBeCloseTo(RUIDO_ER_PP, 4);
   });
 
   it('a leitura do instante zero tem VR pela taxa do modelo', () => {
-    const l = montarLeitura(estadoInicial(ITAQUI), ITAQUI, () => 0.5);
+    const l = montarLeitura(estadoInicial(COSTEIRO), COSTEIRO, () => 0.5);
     expect(l.tempo_simulado_anos).toBe(0);
     expect(l.desg_ut).toBe(0);
-    expect(l.vida_remanescente_anos!).toBeCloseTo(7.5 / (rCorr(ITAQUI.ambiente) / 1000), 6);
+    expect(l.vida_remanescente_anos!).toBeCloseTo(7.5 / (rCorr(COSTEIRO.ambiente) / 1000), 6);
   });
 
   it('VR vira 0 abaixo de t_min', () => {
-    const e = avancar(estadoInicial(ITAQUI), ITAQUI, 100);
-    expect(montarLeitura(e, ITAQUI).vida_remanescente_anos).toBe(0);
+    const e = avancar(estadoInicial(COSTEIRO), COSTEIRO, 100);
+    expect(montarLeitura(e, COSTEIRO).vida_remanescente_anos).toBe(0);
   });
 });
 
 describe('validarLeitura', () => {
-  const valida = montarLeitura(avancar(estadoInicial(ITAQUI), ITAQUI, 5), ITAQUI);
+  const valida = montarLeitura(avancar(estadoInicial(COSTEIRO), COSTEIRO, 5), COSTEIRO);
 
   it('aceita uma leitura gerada pelo próprio motor', () => {
     const v = validarLeitura(JSON.parse(JSON.stringify(valida)));
@@ -92,12 +92,12 @@ describe('validarLeitura', () => {
 
 describe('avancarComAmostras', () => {
   it('quadros pequenos geram exatamente uma leitura por ano, na espessura da eq. 7', () => {
-    let e = estadoInicial(ITAQUI);
+    let e = estadoInicial(COSTEIRO);
     const anos: number[] = [];
     const espessuras: number[] = [];
     for (let q = 0; q < 600; q++) {
       // 600 quadros de 1/60 s a 1 ano/s = 10 anos
-      const r = avancarComAmostras(e, ITAQUI, 1 / 60, 100, 1, () => 0.5);
+      const r = avancarComAmostras(e, COSTEIRO, 1 / 60, 100, 1, () => 0.5);
       e = r.estado;
       for (const a of r.amostras) {
         anos.push(a.tempo_simulado_anos);
@@ -105,13 +105,13 @@ describe('avancarComAmostras', () => {
       }
     }
     expect(anos).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    espessuras.forEach((t, i) => expect(t).toBeCloseTo(espessura(10, rCorr(ITAQUI.ambiente), i + 1), 9));
+    espessuras.forEach((t, i) => expect(t).toBeCloseTo(espessura(10, rCorr(COSTEIRO.ambiente), i + 1), 9));
   });
 
   it('um quadro grande gera várias leituras e para no horizonte', () => {
-    const r = avancarComAmostras(estadoInicial(ITAQUI), ITAQUI, 500, 100);
+    const r = avancarComAmostras(estadoInicial(COSTEIRO), COSTEIRO, 500, 100);
     expect(r.amostras).toHaveLength(100);
     expect(r.estado.anos).toBe(100);
-    expect(avancarComAmostras(r.estado, ITAQUI, 1, 100).amostras).toHaveLength(0);
+    expect(avancarComAmostras(r.estado, COSTEIRO, 1, 100).amostras).toHaveLength(0);
   });
 });

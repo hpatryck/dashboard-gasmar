@@ -1,7 +1,7 @@
 'use client';
 /**
  * Entorno da planta, só com primitivas: piso, dique de contenção, cerca, tubulação,
- * casa de controle, rack de tubos e, ao fundo, guindastes portuários e o mar (Itaqui).
+ * casa de controle, rack de tubos e, ao fundo, guindastes portuários e o mar (ambiente costeiro genérico).
  * Um único tanque, conforme as decisões do projeto.
  */
 import { TANQUE } from './Tanque';
@@ -180,7 +180,7 @@ export function Planta() {
         <meshStandardMaterial color="#cbd5e1" roughness={0.85} />
       </mesh>
 
-      {/* cais, guindastes e mar ao fundo (Porto do Itaqui) */}
+      {/* cais, guindastes e mar ao fundo */}
       <mesh position={[0, 0.5, -48]} receiveShadow>
         <boxGeometry args={[200, 1, 10]} />
         <meshStandardMaterial {...CONCRETO} />

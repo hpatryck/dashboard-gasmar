@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS leituras_simulacao (
   categoria_iso           TEXT NOT NULL,              -- C1..CX
   nivel                   TEXT NOT NULL,              -- OK, ATENCAO, CRITICO, SUBSTITUIR
   vida_remanescente_anos  DOUBLE PRECISION,           -- NULL = infinita (sem corrosão)
-  cenario                 TEXT,                       -- nome do preset (ex.: 'Porto do Itaqui')
+  cenario                 TEXT,                       -- nome do preset (ex.: 'Costeiro industrial')
 
   criado_em               TIMESTAMPTZ NOT NULL DEFAULT now()
 );
