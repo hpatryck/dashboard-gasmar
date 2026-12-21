@@ -114,12 +114,15 @@ export default function DashboardSimulacao() {
 
   const tNom = atual?.espessura_nominal_mm ?? 10;
   const tMin = atual?.espessura_minima_mm ?? 0;
+  const tSubstituir = tNom * (1 - LIMIARES_NIVEL.SUBSTITUIR / 100);
+  // Quando t_min coincide com o limiar SUBSTITUIR, uma linha só (os rótulos se sobreporiam).
+  const tMinIgual = Math.abs(tMin - tSubstituir) < 1e-6;
   const linhasEspessura = atual
     ? [
         { y: tNom * (1 - LIMIARES_NIVEL.ATENCAO / 100), rotulo: 'ATENÇÃO', cor: '#d97706' },
         { y: tNom * (1 - LIMIARES_NIVEL.CRITICO / 100), rotulo: 'CRÍTICO', cor: '#ea580c' },
-        { y: tNom * (1 - LIMIARES_NIVEL.SUBSTITUIR / 100), rotulo: 'SUBSTITUIR', cor: '#dc2626' },
-        { y: tMin, rotulo: 't_min', cor: '#7c3aed' },
+        { y: tSubstituir, rotulo: tMinIgual ? 'SUBSTITUIR = t_min' : 'SUBSTITUIR', cor: '#dc2626' },
+        ...(tMinIgual ? [] : [{ y: tMin, rotulo: 't_min', cor: '#7c3aed' }]),
       ]
     : undefined;
   const linhasDesgaste = [
@@ -160,7 +163,7 @@ export default function DashboardSimulacao() {
               <div className="flex items-center gap-1 text-violet-600">
                 <Zap size={14} />
                 <span className="text-xs font-semibold uppercase tracking-wider">
-                  VSYS: {(atual?.tensao ?? 0).toFixed(2)}V (fixo)
+                  VSYS: {fmt(atual?.tensao ?? 0, 2)} V (fixo)
                 </span>
               </div>
             </div>

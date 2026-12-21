@@ -15,6 +15,8 @@ import {
 import { ESTILO_TOOLTIP, type EixoX, type LinhaReferencia } from './tipos';
 
 const TICK = { fill: '#64748b', fontSize: 12, fontWeight: 500 };
+const fmt = (v: unknown, casas: number) =>
+  Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
 function eixoXProps(x: EixoX) {
   return {
@@ -25,7 +27,7 @@ function eixoXProps(x: EixoX) {
     tickFormatter: x.formatar,
     tick: TICK,
     tickMargin: 12,
-    label: x.rotulo ? { value: x.rotulo, position: 'insideBottom' as const, offset: -4, fill: '#64748b', fontSize: 12 } : undefined,
+    label: x.rotulo ? { value: x.rotulo, position: 'insideBottom' as const, offset: -26, fill: '#64748b', fontSize: 12 } : undefined,
   };
 }
 
@@ -38,7 +40,7 @@ function Linhas({ linhas }: { linhas?: LinhaReferencia[] }) {
           y={l.y}
           stroke={l.cor}
           strokeDasharray="6 4"
-          label={{ value: l.rotulo, position: 'insideTopRight', fill: l.cor, fontSize: 11 }}
+          label={{ value: l.rotulo, position: 'insideTopLeft', fill: l.cor, fontSize: 11 }}
         />
       ))}
     </>
@@ -64,7 +66,7 @@ export function GraficoEspessura({
       <h2 className="text-lg font-bold text-blue-900 mb-6">{titulo}</h2>
       <div className="flex-1 min-h-0">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={dados} margin={{ bottom: 12 }}>
+          <AreaChart data={dados} margin={{ bottom: 30 }}>
             <defs>
               <linearGradient id="colorEspecSim" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#003366" stopOpacity={0.15} />
@@ -74,7 +76,7 @@ export function GraficoEspessura({
             <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
             <XAxis {...eixoXProps(x)} />
             <YAxis stroke="#94a3b8" fontSize={12} unit="mm" domain={[0, yMax]} tick={{ fill: '#64748b', fontWeight: 500 }} />
-            <Tooltip contentStyle={ESTILO_TOOLTIP} labelFormatter={x.formatar} formatter={(v) => `${Number(v).toFixed(2)} mm`} />
+            <Tooltip contentStyle={ESTILO_TOOLTIP} labelFormatter={x.formatar} formatter={(v) => `${fmt(v, 2)} mm`} />
             <Linhas linhas={linhas} />
             <Area
               type="monotone"
@@ -110,11 +112,11 @@ export function GraficoMultiSonda({
       <h2 className="text-lg font-bold text-blue-900 mb-6">Correlação Multi-Sonda de Corrosão (%)</h2>
       <div className="flex-1 min-h-0">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={dados} margin={{ bottom: 12 }}>
+          <LineChart data={dados} margin={{ bottom: 30 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
             <XAxis {...eixoXProps(x)} />
             <YAxis stroke="#94a3b8" fontSize={12} unit="%" domain={[0, 100]} tick={{ fill: '#64748b', fontWeight: 500 }} />
-            <Tooltip contentStyle={ESTILO_TOOLTIP} labelFormatter={x.formatar} formatter={(v) => `${Number(v).toFixed(1)}%`} />
+            <Tooltip contentStyle={ESTILO_TOOLTIP} labelFormatter={x.formatar} formatter={(v) => `${fmt(v, 1)}%`} />
             <Legend verticalAlign="top" height={36} iconType="circle" />
             <Linhas linhas={linhas} />
             <Line

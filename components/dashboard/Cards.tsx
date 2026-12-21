@@ -4,11 +4,15 @@ import type { Nivel } from '@/lib/simulacao/motor';
 import { ROTULO_NIVEL } from '@/lib/simulacao/motor';
 import { ESTILO_NIVEL } from './tipos';
 
+/** Número no formato brasileiro (vírgula decimal). */
+const fmt = (v: number, casas: number) =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
 const MENSAGEM_UT: Record<Nivel, string> = {
   OK: 'Espessura segura',
   ATENCAO: 'Desgaste acelerado',
   CRITICO: 'Desgaste crítico',
-  SUBSTITUIR: 'Substituir: risco de ruptura',
+  SUBSTITUIR: 'Risco de ruptura',
 };
 
 const MENSAGEM_ER: Record<Nivel, string> = {
@@ -34,12 +38,12 @@ export function CardUT({ espessura, desgaste, nivel }: { espessura: number; desg
       <div className="flex justify-between items-start mb-4">
         <div>
           <p className="text-slate-500 font-medium text-sm uppercase tracking-wider">Transdutor UT</p>
-          <p className="text-xs font-bold text-blue-600 mt-1">Desgaste: {desgaste.toFixed(1)}%</p>
+          <p className="text-xs font-bold text-blue-600 mt-1">Desgaste: {fmt(desgaste, 1)}%</p>
         </div>
         <Activity className={estilo.icone} size={24} />
       </div>
       <p className="text-4xl font-bold tracking-tight text-slate-800">
-        {espessura.toFixed(2)} <span className="text-lg font-medium text-slate-400">mm</span>
+        {fmt(espessura, 2)} <span className="text-lg font-medium text-slate-400">mm</span>
       </p>
       {nivel && <Status nivel={nivel} mensagens={MENSAGEM_UT} />}
     </div>
@@ -55,7 +59,7 @@ export function CardER({ desgaste, nivel }: { desgaste: number; nivel: Nivel | n
         <Gauge className="text-orange-500" size={24} />
       </div>
       <p className="text-4xl font-bold tracking-tight text-slate-800">
-        {desgaste.toFixed(1)} <span className="text-lg font-medium text-slate-400">%</span>
+        {fmt(desgaste, 1)} <span className="text-lg font-medium text-slate-400">%</span>
       </p>
       {nivel && <Status nivel={nivel} mensagens={MENSAGEM_ER} />}
     </div>

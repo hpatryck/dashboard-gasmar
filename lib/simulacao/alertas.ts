@@ -40,7 +40,7 @@ export function extrairAlertas(serie: PontoAlerta[]): Alerta[] {
         anos: p.tempo_simulado_anos,
         tipo: 't_min',
         nivel: p.nivel,
-        mensagem: `Espessura mínima admissível atingida (${p.espessura_minima_mm.toFixed(2)} mm)`,
+        mensagem: `Espessura mínima admissível atingida (${p.espessura_minima_mm.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mm)`,
       });
     }
   }
