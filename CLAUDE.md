@@ -94,7 +94,7 @@ f_St = −0,054·(T − 10)   se T > 10 °C
 
 | Variável | Faixa |
 |---|---|
-| T | 17,1 a 28,7 °C |
+| T | −17,1 a 28,7 °C (Tabela 3 da norma) |
 | RH | 34 a 93% |
 | Pd | 0,7 a 150,4 mg/(m²·dia) |
 | Sd | 0,4 a 760,5 mg/(m²·dia) |

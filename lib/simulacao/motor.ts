@@ -22,9 +22,9 @@ export interface Ambiente {
   Sd: number;
 }
 
-/** Faixas de validade da ISO 9223:2012; servem de limites para os sliders. */
+/** Faixas de validade da ISO 9223:2012 (Tabela 3: T de −17,1 a 28,7 °C); servem de limites para os sliders. */
 export const FAIXAS: Record<keyof Ambiente, { min: number; max: number; unidade: string }> = {
-  T: { min: 17.1, max: 28.7, unidade: '°C' },
+  T: { min: -17.1, max: 28.7, unidade: '°C' },
   RH: { min: 34, max: 93, unidade: '%' },
   Pd: { min: 0.7, max: 150.4, unidade: 'mg/(m²·dia)' },
   Sd: { min: 0.4, max: 760.5, unidade: 'mg/(m²·dia)' },
