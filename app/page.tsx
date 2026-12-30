@@ -1,7 +1,13 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Activity, ShieldAlert, Gauge, AlertTriangle, CheckCircle, Thermometer, Droplets, Menu, X, Home, History, Download, Filter, Zap } from 'lucide-react';
+import { Thermometer, Droplets, Menu, X, Home, History, Download, Filter, Zap } from 'lucide-react';
+import { CardUT, CardER } from '@/components/dashboard/Cards';
+import { nivel } from '@/lib/simulacao/motor';
+
+/** Número no formato brasileiro (vírgula decimal). */
+const fmtBR = (v: number, casas: number) =>
+  v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
 export default function DashboardReal() {
   const [dados, setDados] = useState<any[]>([]);
@@ -32,10 +38,18 @@ export default function DashboardReal() {
   const umidade = atual?.umidade ?? 0;
   const tensao = atual?.tensao ?? 0;
 
-  const isUtCritico = espessuraUT > 0 && espessuraUT < 4;
-  const isUtAlerta = espessuraUT >= 4 && espessuraUT < 6;
-  const isErCritico = desgasteER > 80;
-  const isErAlerta = desgasteER > 50 && desgasteER <= 80;
+  // Mesmos quatro níveis do firmware e do TCC: OK < 20% ≤ ATENÇÃO < 50% ≤ CRÍTICO < 75% ≤ SUBSTITUIR
+  const nivelUT = atual ? nivel(desgasteUT) : null;
+  const nivelER = atual ? nivel(desgasteER) : null;
+
+  // "Online" só se a última leitura chegou há menos de 1 minuto (o protótipo envia a cada 5 s)
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const relogio = setInterval(() => setAgora(Date.now()), 5000);
+    return () => clearInterval(relogio);
+  }, []);
+  const instanteUltima = atual?.criado_em ? new Date(atual.criado_em).getTime() : NaN;
+  const online = !isNaN(instanteUltima) && agora - instanteUltima < 60_000;
 
   // Função para formatar a hora (Eixo X e Tooltip) - Versão segura para TypeScript
   const formatarHora = (valor: any) => {
@@ -123,14 +137,17 @@ export default function DashboardReal() {
           </div>
           
           <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-            <div className="flex flex-col items-end gap-1 bg-emerald-50 px-5 py-2.5 rounded-lg border border-emerald-100 text-emerald-800">
+            <div className={`flex flex-col items-end gap-1 px-5 py-2.5 rounded-lg border ${online ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-bold">Pico W Online</span>
+                <div className={`w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></div>
+                <span className="text-sm font-bold">{online ? 'Pico W Online' : 'Pico W Offline'}</span>
               </div>
-              <div className="flex items-center gap-1 text-emerald-600">
+              {!online && atual && (
+                <span className="text-xs text-slate-500">Última leitura: {new Date(atual.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              )}
+              <div className={`flex items-center gap-1 ${online ? 'text-emerald-600' : 'text-slate-500'}`}>
                 <Zap size={14} />
-                <span className="text-xs font-semibold uppercase tracking-wider">VSYS: {tensao.toFixed(2)}V</span>
+                <span className="text-xs font-semibold uppercase tracking-wider">VSYS: {fmtBR(tensao, 2)}V</span>
               </div>
             </div>
           </div>
@@ -139,37 +156,15 @@ export default function DashboardReal() {
         {telaAtiva === 'dashboard' && (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-              <div className={`p-6 rounded-2xl border transition-all duration-500 shadow-sm ${isUtCritico ? 'border-red-300 bg-red-50' : isUtAlerta ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white hover:shadow-md'}`}>
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                      <p className="text-slate-500 font-medium text-sm uppercase tracking-wider">Transdutor UT</p>
-                      <p className="text-xs font-bold text-blue-600 mt-1">Desgaste: {desgasteUT.toFixed(1)}%</p>
-                  </div>
-                  <Activity className={isUtCritico ? "text-red-500" : "text-blue-900"} size={24} />
-                </div>
-                <p className={`text-4xl font-bold tracking-tight ${isUtCritico ? 'text-red-700' : 'text-slate-800'}`}>{espessuraUT.toFixed(1)} <span className="text-lg font-medium text-slate-400">mm</span></p>
-                {isUtCritico && <p className="mt-4 text-red-600 text-sm flex items-center gap-1.5 font-bold"><ShieldAlert size={16}/> Risco de ruptura</p>}
-                {isUtAlerta && <p className="mt-4 text-amber-600 text-sm flex items-center gap-1.5 font-bold"><AlertTriangle size={16}/> Desgaste acelerado</p>}
-                {!isUtCritico && !isUtAlerta && espessuraUT > 0 && <p className="mt-4 text-emerald-600 text-sm flex items-center gap-1.5 font-bold"><CheckCircle size={16}/> Espessura Segura</p>}
-              </div>
-
-              <div className={`p-6 rounded-2xl border transition-all duration-500 shadow-sm ${isErCritico ? 'border-orange-300 bg-orange-50' : isErAlerta ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white hover:shadow-md'}`}>
-                <div className="flex justify-between items-start mb-4">
-                  <p className="text-slate-500 font-medium text-sm uppercase tracking-wider">Sonda de Resistência</p>
-                  <Gauge className={isErCritico ? "text-orange-500" : "text-orange-500"} size={24} />
-                </div>
-                <p className={`text-4xl font-bold tracking-tight ${isErCritico ? 'text-orange-700' : 'text-slate-800'}`}>{desgasteER.toFixed(1)} <span className="text-lg font-medium text-slate-400">%</span></p>
-                {isErCritico && <p className="mt-4 text-orange-600 text-sm flex items-center gap-1.5 font-bold"><ShieldAlert size={16}/> Perda de massa severa</p>}
-                {isErAlerta && <p className="mt-4 text-amber-600 text-sm flex items-center gap-1.5 font-bold"><AlertTriangle size={16}/> Corrosão ativa</p>}
-                {!isErCritico && !isErAlerta && desgasteER >= 0 && atual && <p className="mt-4 text-emerald-600 text-sm flex items-center gap-1.5 font-bold"><CheckCircle size={16}/> Corrosão Controlada</p>}
-              </div>
+              <CardUT espessura={espessuraUT} desgaste={desgasteUT} nivel={nivelUT} />
+              <CardER desgaste={desgasteER} nivel={nivelER} />
 
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex justify-between items-start mb-4">
                   <p className="text-slate-500 font-medium text-sm uppercase tracking-wider">Temperatura</p>
                   <div className="p-2 bg-rose-50 rounded-lg"><Thermometer className="text-rose-500" size={20} /></div>
                 </div>
-                <p className="text-4xl font-bold text-slate-800 tracking-tight">{temperatura.toFixed(1)} <span className="text-lg font-medium text-slate-400">°C</span></p>
+                <p className="text-4xl font-bold text-slate-800 tracking-tight">{fmtBR(temperatura, 1)} <span className="text-lg font-medium text-slate-400">°C</span></p>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
@@ -177,13 +172,14 @@ export default function DashboardReal() {
                   <p className="text-slate-500 font-medium text-sm uppercase tracking-wider">Umidade</p>
                   <div className="p-2 bg-cyan-50 rounded-lg"><Droplets className="text-cyan-500" size={20} /></div>
                 </div>
-                <p className="text-4xl font-bold text-slate-800 tracking-tight">{umidade.toFixed(1)} <span className="text-lg font-medium text-slate-400">%</span></p>
+                <p className="text-4xl font-bold text-slate-800 tracking-tight">{fmtBR(umidade, 1)} <span className="text-lg font-medium text-slate-400">%</span></p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-[400px]">
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-[400px] flex flex-col">
                 <h2 className="text-lg font-bold text-blue-900 mb-6">Curva de Redução de Espessura (UT)</h2>
+                <div className="flex-1 min-h-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={dados}>
                     <defs>
@@ -195,13 +191,15 @@ export default function DashboardReal() {
                     <XAxis dataKey="criado_em" stroke="#94a3b8" tickFormatter={formatarHora} tick={{ fill: '#64748b', fontSize: 12, fontWeight: 500 }} tickMargin={12} />
                     <YAxis stroke="#94a3b8" fontSize={12} unit="mm" domain={[0, 14]} tick={{ fill: '#64748b', fontWeight: 500 }} />
                     <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px' }} labelFormatter={formatarHora} />
-                    <Area type="monotone" dataKey="espessura_mm" name="Espessura" stroke="#003366" strokeWidth={3} fillOpacity={1} fill="url(#colorEspec)" />
+                    <Area type="monotone" dataKey="espessura_mm" name="Espessura" stroke="#003366" strokeWidth={3} fillOpacity={1} fill="url(#colorEspec)" isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
+                </div>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-[400px]">
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-[400px] flex flex-col">
                 <h2 className="text-lg font-bold text-blue-900 mb-6">Correlação Multi-Sonda de Corrosão (%)</h2>
+                <div className="flex-1 min-h-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={dados}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
@@ -209,10 +207,11 @@ export default function DashboardReal() {
                     <YAxis stroke="#94a3b8" fontSize={12} unit="%" domain={[0, 100]} tick={{ fill: '#64748b', fontWeight: 500 }} />
                     <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px' }} labelFormatter={formatarHora} />
                     <Legend verticalAlign="top" height={36} iconType="circle" />
-                    <Line type="monotone" dataKey="desgaste_percentual" name="UT" stroke="#003366" strokeWidth={3} dot={{ r: 4, fill: '#003366' }} />
-                    <Line type="monotone" dataKey="desgaste_er_percentual" name="ER" stroke="#f97316" strokeWidth={3} dot={{ r: 4, fill: '#f97316' }} />
+                    <Line type="monotone" dataKey="desgaste_percentual" name="UT" stroke="#003366" strokeWidth={3} dot={{ r: 4, fill: '#003366' }} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="desgaste_er_percentual" name="ER" stroke="#f97316" strokeWidth={3} dot={{ r: 4, fill: '#f97316' }} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
+                </div>
               </div>
             </div>
           </>
@@ -237,7 +236,7 @@ export default function DashboardReal() {
                     <XAxis dataKey="criado_em" stroke="#94a3b8" tickFormatter={formatarDataCurta} tick={{ fill: '#64748b', fontSize: 12 }} tickMargin={16} />
                     <YAxis stroke="#94a3b8" fontSize={13} unit=" mm" domain={['dataMin - 0.2', 'dataMax + 0.2']} />
                     <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px' }} labelFormatter={formatarHora} />
-                    <Line type="monotone" dataKey="espessura_mm" name="Espessura" stroke="#003366" strokeWidth={4} activeDot={{ r: 8 }} dot={{ r: 4, fill: '#003366' }} />
+                    <Line type="monotone" dataKey="espessura_mm" name="Espessura" stroke="#003366" strokeWidth={4} activeDot={{ r: 8 }} dot={{ r: 4, fill: '#003366' }} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
